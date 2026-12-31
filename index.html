@@ -92,7 +92,7 @@ details ol,details ul{margin:.4rem 0 0;padding-left:1.3rem}
 <section id="setup" class="bild" hidden><div class="innen">
   <h2>Wer traut sich?</h2>
   <div><div id="teams"></div><p style="margin:.6rem 0"><button id="teamplus">Team dazu</button></p>
-  <p>Kinder-Bonus: Dieses Team bekommt leichtere Fragen und 50 % mehr Zeit.</p></div>
+</div>
   <div><h3>Jedes Team am eigenen Handy</h3><p style="margin-bottom:.6rem">Dieses Gerät zeigt das Spiel. Die Handys werden zu Buzzern und Antwortfeldern, bis zu 6 Teams.</p><button id="koppeln">Handys verbinden</button><div id="raum" hidden style="margin-top:.8rem"></div></div>
   <div><h3>Themen (mindestens 3)</h3><div class="reihe" id="katwahl"></div></div>
   <div class="reihe" style="gap:1.6rem;align-items:start">
@@ -3126,7 +3126,7 @@ const art=i=>i>0&&i%3==0?'kwd'[(i/3-1)%3]:'';
 /* ---------- Zustand ---------- */
 let S=null,gen=0;
 let E=Object.assign({teams:[{n:'Team Rot',f:0,kid:false,std:true},{n:'Team Blau',f:1,kid:false,std:true}],kats:KAT.map(k=>k.id),felder:20,zeit:25},lies('setup')||{});
-E.teams.forEach(t=>{if(t.uid){delete t.uid;t.std=true}});
+E.teams.forEach(t=>{t.kid=false;if(t.uid){delete t.uid;t.std=true}});
 const halt=async p=>{const g=gen,r=await p;if(g!==gen)throw'stop';return r};
 const warte=ms=>halt(new Promise(r=>setTimeout(r,ms)));
 const wahl=(el,wer)=>{darf=wer??(S?S.dran:'alle');spaeter();el.querySelector('[data-w]:not([disabled])')?.focus({preventScroll:true});return halt(new Promise(r=>el.onclick=e=>{const b=e.target.closest('[data-w]');if(b&&!b.disabled){el.onclick=null;audio();r(b.dataset.w)}}))};
@@ -3350,13 +3350,13 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(S||cc))w
 function setup(){zeig('setup');stimmung='brett';malSetup()}
 function malSetup(){
   merk('setup',E);
-  $('teams').innerHTML=E.teams.map((t,i)=>`<div class="team"><button data-f="${i}" aria-label="Figur wechseln, jetzt ${WESEN[t.f]}" style="background:none;padding:0">${fig(t.f)}</button><input id="tn${i}" data-n="${i}" maxlength="16" value="${esc(t.n)}" aria-label="Name von Team ${i+1}" autocomplete="off"><button data-k="${i}" aria-pressed="${t.kid}">Kinder-Bonus</button>${E.teams.length>1?`<button data-x="${i}" aria-label="Team ${i+1} entfernen">Weg</button>`:''}</div>`).join('');
+  $('teams').innerHTML=E.teams.map((t,i)=>`<div class="team"><button data-f="${i}" aria-label="Figur wechseln, jetzt ${WESEN[t.f]}" style="background:none;padding:0">${fig(t.f)}</button><input id="tn${i}" data-n="${i}" maxlength="16" value="${esc(t.n)}" aria-label="Name von Team ${i+1}" autocomplete="off">${E.teams.length>1?`<button data-x="${i}" aria-label="Team ${i+1} entfernen">Weg</button>`:''}</div>`).join('');
   $('teamplus').hidden=E.teams.length>5;
   $('katwahl').innerHTML=KAT.map(k=>`<button data-k="${k.id}" aria-pressed="${E.kats.includes(k.id)}" style="background:${k.farbe}">${k.name}</button>`).join('');
   document.querySelectorAll('[data-opt] button').forEach(b=>b.setAttribute('aria-pressed',E[b.parentNode.dataset.opt]==b.dataset.v));
 }
 const frei=()=>[0,1,2,3,4,5].filter(f=>!E.teams.some(t=>t.f==f));
-$('teams').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.f){const f=frei(),a=E.teams[d.f].f;if(f.length)E.teams[d.f].f=f.find(x=>x>a)??f[0]}if(d.k)E.teams[d.k].kid=!E.teams[d.k].kid;if(d.x)E.teams.splice(d.x,1);K.tick();malSetup()};
+$('teams').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.f){const f=frei(),a=E.teams[d.f].f;if(f.length)E.teams[d.f].f=f.find(x=>x>a)??f[0]}if(d.x)E.teams.splice(d.x,1);K.tick();malSetup()};
 $('teams').oninput=e=>{const t=E.teams[e.target.dataset.n];t.n=e.target.value;t.std=false;merk('setup',E)};
 $('teamplus').onclick=()=>{const f=frei()[0];E.teams.push({n:'Team '+WESEN[f],f,kid:false});malSetup()};
 $('katwahl').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(!k)return;if(E.kats.includes(k)){if(E.kats.length>3)E.kats=E.kats.filter(x=>x!==k)}else E.kats=KAT.map(x=>x.id).filter(x=>x===k||E.kats.includes(x));malSetup()};
